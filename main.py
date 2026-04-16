@@ -22,8 +22,10 @@ try:
     print('Connect and open http://{}'.format(ap.ifconfig()[0]))
 
     from servo import Servo
+    from buttons import Buttons
     import web_server
     servo = Servo(pin=15)
+    buttons = Buttons(servo)
     web_server.start(servo)
 except Exception as e:
     print('ERROR:', e)

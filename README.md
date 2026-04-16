@@ -11,6 +11,7 @@ Control a continuous-rotation servo motor over WiFi using a Raspberry Pi Pico W 
 | **Raspberry Pi Pico W** | Must be the **W** variant (has WiFi). A standard Pico will not work. |
 | **Continuous-rotation servo** | Connected to **GPIO 15** (any standard 5V hobby servo with continuous rotation) |
 | **Limit switch** (optional) | Connected to **GPIO 18** — automatically stops the servo when pressed |
+| **3 push buttons** (optional) | Connected to **GPIO 2, 3, 4** — physical Forward, Reverse, and Stop buttons |
 | **USB cable** | Micro-USB, for connecting the Pico W to your computer |
 
 ### Wiring
@@ -22,9 +23,18 @@ Pico W VBUS (5V)──►  Servo power (usually red)
 
 Pico W GPIO 18  ──►  Limit switch (one leg)
 Pico W GND      ──►  Limit switch (other leg)
+
+Pico W GPIO 2   ──►  Forward button (one leg)
+Pico W GND      ──►  Forward button (other leg)
+
+Pico W GPIO 3   ──►  Reverse button (one leg)
+Pico W GND      ──►  Reverse button (other leg)
+
+Pico W GPIO 4   ──►  Stop button (one leg)
+Pico W GND      ──►  Stop button (other leg)
 ```
 
-> **Note:** GPIO 18 uses an internal pull-up resistor, so no external resistor is needed for the limit switch.
+> **Note:** GPIO 18, 2, 3, and 4 use internal pull-up resistors, so no external resistors are needed for the limit switch or buttons.
 
 ---
 
@@ -68,13 +78,14 @@ You should see the MicroPython REPL prompt (`>>>`) in the bottom panel — this 
 
 ## Step 4: Upload the Project Files to the Pico W
 
-You need to copy **three files** from this repository onto the Pico W's internal filesystem:
+You need to copy **four files** from this repository onto the Pico W's internal filesystem:
 
 | File | Purpose |
 |---|---|
 | `main.py` | Entry point — sets up WiFi AP and starts the server |
 | `servo.py` | Servo motor control (PWM, speed, limit switch) |
 | `web_server.py` | Web interface and HTTP server |
+| `buttons.py` | Physical button input (Forward, Reverse, Stop) |
 
 > `boot.py` is optional — MicroPython creates one by default. You can skip it.
 
@@ -82,7 +93,7 @@ You need to copy **three files** from this repository onto the Pico W's internal
 
 1. In Thonny, go to **View → Files** to open the file browser panel.
 2. In the **top panel** (your computer), navigate to the folder where you cloned/downloaded this repository.
-3. For each of the three files (`main.py`, `servo.py`, `web_server.py`):
+3. For each of the four files (`main.py`, `servo.py`, `web_server.py`, `buttons.py`):
    - **Right-click** the file in the top panel.
    - Select **"Upload to /"**.
 4. You should now see all three files listed in the **bottom panel** (Pico W filesystem).
@@ -106,10 +117,11 @@ If you prefer the terminal:
 # Install mpremote (once)
 pip install mpremote
 
-# Copy the three files to the Pico W root
+# Copy the four files to the Pico W root
 mpremote cp main.py :main.py
 mpremote cp servo.py :servo.py
 mpremote cp web_server.py :web_server.py
+mpremote cp buttons.py :buttons.py
 ```
 
 ---
@@ -137,6 +149,24 @@ That's it — tap the buttons to control the servo.
 
 ---
 
+## Physical Buttons (Optional)
+
+You can wire three push buttons directly to the Pico W for hands-free control without needing the web interface.
+
+| Button | GPIO | Function |
+|---|---|---|
+| Forward | 2 | Spins the servo forward at 75% speed |
+| Reverse | 3 | Spins the servo in reverse at 75% speed |
+| Stop | 4 | Stops the servo |
+
+Each button connects between its GPIO pin and GND. The internal pull-up resistors are enabled automatically — no external resistors needed.
+
+The default button speed (75%) can be changed by editing the `BUTTON_SPEED` constant at the top of `buttons.py`.
+
+The buttons work simultaneously with the web interface — you can use either or both at the same time.
+
+---
+
 ## Troubleshooting
 
 | Problem | Solution |
@@ -147,6 +177,7 @@ That's it — tap the buttons to control the servo.
 | Web page doesn't load | Make sure you're connected to the PicoServo WiFi, then try http://192.168.4.1 |
 | Servo doesn't move | Check wiring — signal on GPIO 15, power on VBUS, ground on GND |
 | Servo stops unexpectedly | The limit switch on GPIO 18 may be triggered. Check its wiring/position |
+| Buttons don't respond | Check wiring — each button should connect its GPIO pin to GND. Make sure `buttons.py` is uploaded to the Pico |
 
 ---
 
@@ -156,6 +187,7 @@ That's it — tap the buttons to control the servo.
 ├── main.py          # Starts WiFi access point + web server
 ├── servo.py         # Servo class (PWM control, limit switch interrupt)
 ├── web_server.py    # HTTP server with embedded HTML/CSS/JS interface
+├── buttons.py       # Physical button input (Forward, Reverse, Stop IRQs)
 └── boot.py          # MicroPython boot script (runs before main.py)
 ```
 
@@ -163,6 +195,9 @@ That's it — tap the buttons to control the servo.
 
 | GPIO | Function |
 |---|---|
+| **2** | Forward button input (internal pull-up) |
+| **3** | Reverse button input (internal pull-up) |
+| **4** | Stop button input (internal pull-up) |
 | **15** | Servo PWM signal |
 | **18** | Limit switch input (internal pull-up) |
 
@@ -183,6 +218,7 @@ Ovladejte servo s plynulou rotaci pres WiFi pomoci Raspberry Pi Pico W s MicroPy
 | **Raspberry Pi Pico W** | Musi byt varianta **W** (ma WiFi). Bezny Pico nebude fungovat. |
 | **Servo s plynulou rotaci** | Pripojene na **GPIO 15** (jakekoli standardni 5V hobby servo s plynulou rotaci) |
 | **Koncovy spinac** (volitelne) | Pripojeny na **GPIO 18** — automaticky zastavi servo pri stisknuti |
+| **3 tlacitka** (volitelne) | Pripojena na **GPIO 2, 3, 4** — fyzicka tlacitka Dopredu, Dozadu a Stop |
 | **USB kabel** | Micro-USB, pro pripojeni Pico W k pocitaci |
 
 ### Zapojeni
@@ -194,9 +230,18 @@ Pico W VBUS (5V)──►  Napajeni serva (obvykle cerveny)
 
 Pico W GPIO 18  ──►  Koncovy spinac (jedna nozicka) - pokud ho pouzivame
 Pico W GND      ──►  Koncovy spinac (druha nozicka) - pokud ho pouzivame
+
+Pico W GPIO 2   ──►  Tlacitko Dopredu (jedna nozicka)
+Pico W GND      ──►  Tlacitko Dopredu (druha nozicka)
+
+Pico W GPIO 3   ──►  Tlacitko Dozadu (jedna nozicka)
+Pico W GND      ──►  Tlacitko Dozadu (druha nozicka)
+
+Pico W GPIO 4   ──►  Tlacitko Stop (jedna nozicka)
+Pico W GND      ──►  Tlacitko Stop (druha nozicka)
 ```
 
-> **Poznamka:** GPIO 18 pouziva interni pull-up rezistor, takze pro koncovy spinac neni potreba externi rezistor.
+> **Poznamka:** GPIO 18, 2, 3 a 4 pouzivaji interni pull-up rezistory, takze pro koncovy spinac ani tlacitka neni potreba externi rezistor.
 
 ---
 
@@ -240,13 +285,14 @@ Ve spodnim panelu byste meli videt vyzvu MicroPython REPL (`>>>`) — to znamena
 
 ## Krok 4: Nahrajte soubory projektu na Pico W
 
-Na interni souborovy system Pico W musite zkopirovat **tri soubory** z tohoto repozitare:
+Na interni souborovy system Pico W musite zkopirovat **ctyri soubory** z tohoto repozitare:
 
 | Soubor | Ucel |
 |---|---|
 | `main.py` | Vstupni bod — nastavi WiFi AP a spusti server |
 | `servo.py` | Ovladani serva (PWM, rychlost, koncovy spinac) |
 | `web_server.py` | Webove rozhrani a HTTP server |
+| `buttons.py` | Fyzicka tlacitka (Dopredu, Dozadu, Stop) |
 
 > `boot.py` je volitelny — MicroPython si ho vytvori automaticky. Muzete ho preskocit.
 
@@ -254,7 +300,7 @@ Na interni souborovy system Pico W musite zkopirovat **tri soubory** z tohoto re
 
 1. V Thonny prejdete do **View → Files** pro otevreni panelu prohlizece souboru.
 2. V **hornim panelu** (vas pocitac) prejdete do slozky, kam jste naklonovali/stahli tento repozitar.
-3. Pro kazdy ze tri souboru (`main.py`, `servo.py`, `web_server.py`):
+3. Pro kazdy ze ctyr souboru (`main.py`, `servo.py`, `web_server.py`, `buttons.py`):
    - **Kliknete pravym tlacitkem** na soubor v hornim panelu.
    - Vyberte **"Upload to /"**.
 4. Vsechny tri soubory byste nyni meli videt ve **spodnim panelu** (souborovy system Pico W).
@@ -278,10 +324,11 @@ Pokud preferujete terminal:
 # Nainstalujte mpremote (jednou)
 pip install mpremote
 
-# Zkopirujte tri soubory do korenoveho adresare Pico W
+# Zkopirujte ctyri soubory do korenoveho adresare Pico W
 mpremote cp main.py :main.py
 mpremote cp servo.py :servo.py
 mpremote cp web_server.py :web_server.py
+mpremote cp buttons.py :buttons.py
 ```
 
 ---
@@ -309,6 +356,24 @@ To je vse — klepnutim na tlacitka ovladejte servo.
 
 ---
 
+## Fyzicka tlacitka (volitelne)
+
+K Pico W muzete pripojit tri tlacitka pro ovladani bez nutnosti pouzivat webove rozhrani.
+
+| Tlacitko | GPIO | Funkce |
+|---|---|---|
+| Dopredu | 2 | Roztoci servo dopredu na 75% rychlosti |
+| Dozadu | 3 | Roztoci servo dozadu na 75% rychlosti |
+| Stop | 4 | Zastavi servo |
+
+Kazde tlacitko se pripoji mezi svuj GPIO pin a GND. Interni pull-up rezistory se aktivuji automaticky — externi rezistory nejsou potreba.
+
+Vychozi rychlost tlacitek (75%) lze zmenit upravou konstanty `BUTTON_SPEED` na zacatku souboru `buttons.py`.
+
+Tlacitka funguji soucasne s webovym rozhranim — muzete pouzivat oboji zaroven.
+
+---
+
 ## Reseni problemu
 
 | Problem | Reseni |
@@ -319,6 +384,7 @@ To je vse — klepnutim na tlacitka ovladejte servo.
 | Webova stranka se nenacte | Ujistete se, ze jste pripojeni k WiFi PicoServo, a zkuste http://192.168.4.1 |
 | Servo se nehybe | Zkontrolujte zapojeni — signal na GPIO 15, napajeni na VBUS, uzemneni na GND |
 | Servo se neocekavane zastavi | Koncovy spinac na GPIO 18 muze byt aktivovan. Zkontrolujte jeho zapojeni/pozici |
+| Tlacitka nereaguji | Zkontrolujte zapojeni — kazde tlacitko by melo spojovat svuj GPIO pin s GND. Ujistete se, ze je `buttons.py` nahran na Pico |
 
 ---
 
@@ -328,6 +394,7 @@ To je vse — klepnutim na tlacitka ovladejte servo.
 ├── main.py          # Spusti WiFi pristupovy bod + webovy server
 ├── servo.py         # Trida Servo (PWM ovladani, preruseni koncoveho spinace)
 ├── web_server.py    # HTTP server s vestavenym HTML/CSS/JS rozhranim
+├── buttons.py       # Fyzicka tlacitka (preruseni Dopredu, Dozadu, Stop)
 └── boot.py          # Startovaci skript MicroPythonu (spusti se pred main.py)
 ```
 
@@ -335,5 +402,8 @@ To je vse — klepnutim na tlacitka ovladejte servo.
 
 | GPIO | Funkce |
 |---|---|
+| **2** | Vstup tlacitka Dopredu (interni pull-up) |
+| **3** | Vstup tlacitka Dozadu (interni pull-up) |
+| **4** | Vstup tlacitka Stop (interni pull-up) |
 | **15** | PWM signal serva |
 | **18** | Vstup koncoveho spinace (interni pull-up) |
